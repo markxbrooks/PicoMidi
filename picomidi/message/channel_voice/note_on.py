@@ -43,4 +43,7 @@ class NoteOn(Message):
         return bytes(self.to_list())
 
     def __repr__(self) -> str:
-        return f"NoteOn(channel={self.channel.to_display()}, note={self.note.to_name()}, velocity={self.velocity.value})"
+        return (
+            f"NoteOn(channel={self.channel.to_display()}, "
+            f"note={self.note.to_name()}, velocity={self.velocity.value})"
+        )

@@ -1,8 +1,9 @@
 """
 Sequencer Event
 """
+
+from picomidi.core.tempo import MidiTempo, bpm_to_tempo_us, ticks_to_duration_ms
 from picomidi.messages import MidiNote
-from picomidi.core.tempo import bpm_to_tempo_us, ticks_to_duration_ms, MidiTempo
 
 
 class SequencerEvent:

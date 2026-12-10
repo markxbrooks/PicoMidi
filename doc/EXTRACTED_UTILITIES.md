@@ -1,3 +1,8 @@
+> **Historical record.** This documents the one-off extraction of generic
+> MIDI utilities out of JD-Xi Editor into picomidi. It is kept for
+> provenance and is not a description of the current API; for that see the
+> project structure section of the [README](../README.md).
+
 # Extracted Generic MIDI Utilities
 
 This document lists the generic MIDI utilities that were extracted from JDXI Editor and added to PicoMidi, in priority order.

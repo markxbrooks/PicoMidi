@@ -1,0 +1,17 @@
+# Without this file the sdist got only what setuptools includes by default
+# (pyproject.toml, README.md, LICENSE and the package itself), so it shipped
+# without the changelog, the contributor guide or doc/ -- an sdist that could
+# not tell you what had changed in it.
+
+include CHANGELOG.md
+include CONTRIBUTING.md
+include MANIFEST.in
+include .flake8
+recursive-include doc *.md
+recursive-include tests *.py
+
+# Build and editor droppings must never reach the sdist.
+global-exclude *.py[cod]
+global-exclude .DS_Store
+prune .github
+prune .idea

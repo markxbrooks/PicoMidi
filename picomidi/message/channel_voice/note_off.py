@@ -4,7 +4,7 @@ Note Off Message
 A Note Off message indicates that a note should stop playing.
 """
 
-from typing import List
+from typing import List, Optional
 
 from picomidi.core.channel import Channel
 from picomidi.core.midistatus import MidiStatus
@@ -20,7 +20,7 @@ class NoteOff(Message):
     Velocity is often ignored but can be used for release velocity.
     """
 
-    def __init__(self, channel: Channel, note: Note, velocity: Velocity = None):
+    def __init__(self, channel: Channel, note: Note, velocity: Optional[Velocity] = None):
         """
         Create a Note Off message.
 
@@ -42,4 +42,7 @@ class NoteOff(Message):
         return bytes(self.to_list())
 
     def __repr__(self) -> str:
-        return f"NoteOff(channel={self.channel.to_display()}, note={self.note.to_name()}, velocity={self.velocity.value})"
+        return (
+            f"NoteOff(channel={self.channel.to_display()}, "
+            f"note={self.note.to_name()}, velocity={self.velocity.value})"
+        )

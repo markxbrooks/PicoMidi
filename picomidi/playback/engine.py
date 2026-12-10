@@ -1,12 +1,20 @@
 """
 Playback Engine
 
-ScheduledEvent Example Usage:
-==============
->>> from picomidi.message.type import MidoMessageType
->>> event = ScheduledEvent(absolute_tick=344, message=mido.Message(MidoMessageType.NOTE_ON.value), track_index=1)
->>> event
-ScheduledEvent(absolute_tick=344, message=Message('note_on', channel=0, note=0, velocity=64, time=0), track_index=1)
+Requires the ``playback`` extra: ``pip install picomidi[playback]``.
+
+ScheduledEvent example usage::
+
+    >>> from picomidi.message.type import MidoMessageType
+    >>> event = ScheduledEvent(
+    ...     absolute_tick=344,
+    ...     message=mido.Message(MidoMessageType.NOTE_ON.value),
+    ...     track_index=1,
+    ... )
+    >>> event
+    ScheduledEvent(absolute_tick=344,
+                   message=Message('note_on', channel=0, note=0, velocity=64, time=0),
+                   track_index=1)
 """
 
 import bisect
@@ -19,8 +27,8 @@ from typing import Any, Callable, List, Optional
 import mido
 from mido import Message
 
-from picomidi import MidiTempo, Channel
-from picomidi.message.type import MidoMessageType, MidoMessageAttrs
+from picomidi import Channel, MidiTempo
+from picomidi.message.type import MidoMessageAttrs, MidoMessageType
 
 CC_BANK_SELECT_MSB = 0
 CC_MODULATION = 1
@@ -271,9 +279,7 @@ class TransportState(Enum):
 
 
 def mido_send_channel_cc(ch: int, control: int, value: int) -> Message:
-    return mido.Message(
-        MidoMessageType.CONTROL_CHANGE, channel=ch, control=control, value=value
-    )
+    return mido.Message(MidoMessageType.CONTROL_CHANGE, channel=ch, control=control, value=value)
 
 
 class PlaybackEngine:
@@ -334,9 +340,7 @@ class PlaybackEngine:
         self.tempo_us: int = MidiTempo.BPM_120_USEC  # default 120 BPM
         self._tempo_map: dict[int, int] = {}
         self._tempo_ticks: List[int] = []  # sorted keys of _tempo_map
-        self._tick_to_time: List[tuple[int, float]] = (
-            []
-        )  # (tick, cumulative seconds from 0)
+        self._tick_to_time: List[tuple[int, float]] = []  # (tick, cumulative seconds from 0)
         self._time_map_ticks: List[int] = []
         self._time_map_seconds: List[float] = []
         # (tick, numerator, denominator), sorted by tick
@@ -436,15 +440,13 @@ class PlaybackEngine:
     def load_file(self, midi_file: mido.MidiFile) -> None:
         if getattr(midi_file, "type", 1) == 2:
             raise ValueError(
-                "MIDI Type 2 (independent sequences) is not supported; "
-                "use Type 0 or Type 1"
+                "MIDI Type 2 (independent sequences) is not supported; use Type 0 or Type 1"
             )
         self.release_held_notes()
         # New file: delivery relative to this intent is unknown until chase.
         # Remember channels we had delivered so baselines can be re-established.
-        self._channels_needing_establish = (
-            {key[1] for key in self._sent_controllers}
-            | set(self._sent_param_entries)
+        self._channels_needing_establish = {key[1] for key in self._sent_controllers} | set(
+            self._sent_param_entries
         )
         self._sent_controllers.clear()
         self._sent_param_entries.clear()
@@ -562,17 +564,14 @@ class PlaybackEngine:
                         for (track, key), (value, event_index) in state.items()
                     ),
                     param_entries=tuple(
-                        (ch, param_by_ch[ch].freeze())
-                        for ch in sorted(param_by_ch)
+                        (ch, param_by_ch[ch].freeze()) for ch in sorted(param_by_ch)
                     ),
                 )
                 self._controller_snapshots.append(snap)
                 self._snapshot_indexes.append(snap.event_index)
 
     @staticmethod
-    def _apply_param_event(
-        param_by_ch: dict[int, ParamEntryState], event: ScheduledEvent
-    ) -> None:
+    def _apply_param_event(param_by_ch: dict[int, ParamEntryState], event: ScheduledEvent) -> None:
         """Update per-channel RPN/NRPN state from one scheduled event."""
         msg = event.message
         if msg.type != MidoMessageType.CONTROL_CHANGE:
@@ -616,9 +615,7 @@ class PlaybackEngine:
         seg_tick = self._time_map_ticks[idx]
         seg_time = self._time_map_seconds[idx]
         tempo = self._get_tempo_at_tick(seg_tick)
-        return seg_tick + int(
-            mido.second2tick(seconds - seg_time, self.ticks_per_beat, tempo)
-        )
+        return seg_tick + int(mido.second2tick(seconds - seg_time, self.ticks_per_beat, tempo))
 
     def tempo_at_tick(self, tick: int) -> int:
         """Tempo (µs per beat) in effect at *tick*."""
@@ -630,11 +627,7 @@ class PlaybackEngine:
         """Yield (start_tick, end_tick | None, bar_ticks, beat_ticks, first_bar)."""
         first_bar = 1
         for i, (tick, num, den) in enumerate(self._time_signatures):
-            end = (
-                self._time_signatures[i + 1][0]
-                if i + 1 < len(self._time_signatures)
-                else None
-            )
+            end = self._time_signatures[i + 1][0] if i + 1 < len(self._time_signatures) else None
             beat_ticks = self.ticks_per_beat * 4 / den
             bar_ticks = beat_ticks * num
             yield tick, end, bar_ticks, beat_ticks, first_bar
@@ -795,9 +788,7 @@ class PlaybackEngine:
             self._start_time = self._now()
         self.speed = speed
 
-    def set_loop(
-        self, enabled: bool, loop_range: Optional[tuple[int, int]] = None
-    ) -> None:
+    def set_loop(self, enabled: bool, loop_range: Optional[tuple[int, int]] = None) -> None:
         """
         Enable or disable looping.
 
@@ -838,18 +829,14 @@ class PlaybackEngine:
             out: List[tuple[int, float]] = []
             time_sec = 0.0
             prev_tick = 0
-            prev_tempo = (
-                self._tempo_map[0] if 0 in self._tempo_map else MidiTempo.BPM_120_USEC
-            )
+            prev_tempo = self._tempo_map[0] if 0 in self._tempo_map else MidiTempo.BPM_120_USEC
             for t in ticks_sorted:
                 if t == 0:
                     out.append((0, 0.0))
                     prev_tempo = self._tempo_map[0]
                     continue
                 segment_ticks = t - prev_tick
-                time_sec += mido.tick2second(
-                    segment_ticks, self.ticks_per_beat, prev_tempo
-                )
+                time_sec += mido.tick2second(segment_ticks, self.ticks_per_beat, prev_tempo)
                 out.append((t, time_sec))
                 prev_tick = t
                 prev_tempo = self._tempo_map[t]
@@ -980,9 +967,7 @@ class PlaybackEngine:
             self._clock_segment_end_tick = math.inf
         tempo = self._get_tempo_at_tick(int(self._next_clock_tick))
         pulse = self.ticks_per_beat / MIDI_CLOCKS_PER_BEAT
-        self._clock_seconds_per_pulse = mido.tick2second(
-            pulse, self.ticks_per_beat, tempo
-        )
+        self._clock_seconds_per_pulse = mido.tick2second(pulse, self.ticks_per_beat, tempo)
 
     def _advance_clock_pulse(self) -> None:
         """Advance one MIDI clock pulse, using incremental time inside a tempo segment."""
@@ -1070,8 +1055,7 @@ class PlaybackEngine:
 
     def _channel_baseline(self, channel: int) -> dict[tuple, int]:
         return {
-            self._default_key(kind, channel): default
-            for kind, default in CHASE_DEFAULTS.items()
+            self._default_key(kind, channel): default for kind, default in CHASE_DEFAULTS.items()
         }
 
     def _controller_state_before(
@@ -1087,14 +1071,8 @@ class PlaybackEngine:
         if idx >= 0:
             snap = self._controller_snapshots[idx]
             start = snap.event_index
-            state = {
-                (track, key): (value, ev_i)
-                for track, key, value, ev_i in snap.state
-            }
-            param_by_ch = {
-                ch: ParamEntryState.thaw(payload)
-                for ch, payload in snap.param_entries
-            }
+            state = {(track, key): (value, ev_i) for track, key, value, ev_i in snap.state}
+            param_by_ch = {ch: ParamEntryState.thaw(payload) for ch, payload in snap.param_entries}
         else:
             start = 0
             state = {}
@@ -1193,9 +1171,7 @@ class PlaybackEngine:
                 slot.last_track = state.last_track
         return out
 
-    def _chase_param_entry(
-        self, channel: int, desired: Optional[ParamEntryState]
-    ) -> None:
+    def _chase_param_entry(self, channel: int, desired: Optional[ParamEntryState]) -> None:
         """Emit ordered RPN/NRPN sequences so the device matches *desired*."""
         desired = (desired or ParamEntryState()).copy()
         sent = self._sent_param_entries.get(channel) or ParamEntryState()
@@ -1225,12 +1201,7 @@ class PlaybackEngine:
                 return
 
         # Leave selection null after chase so later live Data Entry is safe
-        if (
-            desired.rpn_values
-            or desired.nrpn_values
-            or sent.rpn_values
-            or sent.nrpn_values
-        ):
+        if desired.rpn_values or desired.nrpn_values or sent.rpn_values or sent.nrpn_values:
             self._send_param_null(channel)
 
     def _send_param_sequence(
@@ -1309,10 +1280,7 @@ class PlaybackEngine:
                 # Cold start: only file values (assume hardware at baseline).
                 # After load_file replaced a previously delivered channel,
                 # re-establish the full desired baseline ∪ file for that channel.
-                return (
-                    key in from_file_keys
-                    or key[1] in self._channels_needing_establish
-                )
+                return key in from_file_keys or key[1] in self._channels_needing_establish
             return sent != desired[key]
 
         if any(needs_send(k) for k in bank_keys + [program_key]):
@@ -1320,9 +1288,7 @@ class PlaybackEngine:
                 if key not in desired:
                     continue
                 # Banks accompany a program establish even when only baseline
-                if key in bank_keys and (
-                    needs_send(program_key) or needs_send(key)
-                ):
+                if key in bank_keys and (needs_send(program_key) or needs_send(key)):
                     if self._sent_controllers.get(key) != desired[key]:
                         self._send_chased_value(key, desired[key])
                 elif needs_send(key):
@@ -1340,13 +1306,9 @@ class PlaybackEngine:
         kind = key[0]
         channel = key[1]
         if kind == "program":
-            return mido.Message(
-                MidoMessageType.PROGRAM_CHANGE, channel=channel, program=value
-            )
+            return mido.Message(MidoMessageType.PROGRAM_CHANGE, channel=channel, program=value)
         if kind == "pitchwheel":
-            return mido.Message(
-                MidoMessageType.PITCH_WHEEL, channel=channel, pitch=value
-            )
+            return mido.Message(MidoMessageType.PITCH_WHEEL, channel=channel, pitch=value)
         return mido.Message(
             MidoMessageType.CONTROL_CHANGE,
             channel=channel,
@@ -1436,11 +1398,7 @@ class PlaybackEngine:
             return
 
         # Silenced note-ons (scale/volume 0) are not tracked or sent.
-        if (
-            send_msg is None
-            and msg.type == MidoMessageType.NOTE_ON
-            and msg.velocity > 0
-        ):
+        if send_msg is None and msg.type == MidoMessageType.NOTE_ON and msg.velocity > 0:
             return
 
         is_note_release = msg.type == MidoMessageType.NOTE_OFF or (
@@ -1508,13 +1466,8 @@ class PlaybackEngine:
         key = self._chase_key(msg)
         if key is not None:
             self._sent_controllers[key] = self._chase_value(msg)
-        if (
-            msg.type == MidoMessageType.CONTROL_CHANGE
-            and msg.control in UNCHASED_CONTROLS
-        ):
-            slot = self._sent_param_entries.setdefault(
-                msg.channel, ParamEntryState()
-            )
+        if msg.type == MidoMessageType.CONTROL_CHANGE and msg.control in UNCHASED_CONTROLS:
+            slot = self._sent_param_entries.setdefault(msg.channel, ParamEntryState())
             slot.apply(msg.control, msg.value, event.track_index)
 
     def _prepare_output(
@@ -1631,9 +1584,7 @@ class PlaybackEngine:
                 self._held_notes[(ch, note)] = remaining
                 continue
             if not self._emit(
-                mido.Message(
-                    MidoMessageType.NOTE_OFF, channel=ch, note=note, velocity=0
-                )
+                mido.Message(MidoMessageType.NOTE_OFF, channel=ch, note=note, velocity=0)
             ):
                 continue
             del self._held_notes[(ch, note)]
@@ -1744,9 +1695,7 @@ class PlaybackEngine:
         if self._is_playing:
             self._chase()
 
-    def set_track_channel_map(
-        self, track_index: int, channel: Optional[int]
-    ) -> None:
+    def set_track_channel_map(self, track_index: int, channel: Optional[int]) -> None:
         """
         Remap a track to output MIDI *channel* (0–15), or None for the file channel.
 

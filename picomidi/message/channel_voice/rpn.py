@@ -133,4 +133,7 @@ class RPN(Message):
 
     def __repr__(self) -> str:
         bit_mode = "14-bit" if self.use_14bit else "7-bit"
-        return f"RPN(channel={self.channel.to_display()}, parameter={self.parameter}, value={self.value}, {bit_mode})"
+        return (
+            f"RPN(channel={self.channel.to_display()}, "
+            f"parameter={self.parameter}, value={self.value}, {bit_mode})"
+        )

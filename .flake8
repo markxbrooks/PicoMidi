@@ -1,0 +1,28 @@
+[flake8]
+# Match [tool.black] line-length. Unset, flake8 defaults to 79 and every
+# black-formatted line over 79 characters was reported as E501.
+max-line-length = 100
+extend-ignore =
+    # Black owns whitespace before ':' in slices.
+    E203,
+    # Line break before binary operator: black's preferred style.
+    W503
+exclude =
+    .git,
+    __pycache__,
+    build,
+    dist,
+    .venv,
+    *.egg-info
+per-file-ignores =
+    # Re-export surfaces: names are imported to be re-exported, not used here.
+    picomidi/__init__.py:F401
+    picomidi/core/__init__.py:F401
+    picomidi/message/__init__.py:F401
+    picomidi/message/channel_voice/__init__.py:F401
+    picomidi/message/sysex/__init__.py:F401
+    picomidi/messages/__init__.py:F401
+    picomidi/parser/__init__.py:F401
+    picomidi/playback/__init__.py:F401
+    picomidi/rpn/__init__.py:F401
+    picomidi/utils/__init__.py:F401

@@ -5,4 +5,6 @@ This module provides functionality for parsing raw MIDI bytes
 into message objects.
 """
 
-__all__ = []
+from picomidi.parser.parser import Parser
+
+__all__ = ["Parser"]

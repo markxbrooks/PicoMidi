@@ -5,6 +5,8 @@ This module defines constants and utilities for MIDI status bytes,
 which identify the type of MIDI message.
 """
 
+from typing import Optional
+
 from picomidi.core.bitmask import BitMask
 
 
@@ -83,7 +85,7 @@ class MidiStatus:
         return status & BitMask.HIGH_4_BITS
 
     @staticmethod
-    def get_channel(status: int) -> int:
+    def get_channel(status: int) -> Optional[int]:
         """
         Extract channel number from channel voice status byte.
 

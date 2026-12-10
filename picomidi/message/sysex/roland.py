@@ -82,7 +82,8 @@ class RolandSysExMessage(Message):
                 f"Roland manufacturer ID must be 0x41, got 0x{manufacturer_id_int:02X}"
             )
 
-        # Validate device ID (0x10-0x1F or 0x7F for all devices) - safely convert for comparison and formatting
+        # Validate device ID (0x10-0x1F, or 0x7F for all devices). Convert
+        # safely first, for both the comparison and the error formatting.
         device_id_int = safe_int_for_validation(self.device_id)
         if not (0x10 <= device_id_int <= 0x1F or device_id_int == 0x7F):
             raise ValueError(f"Device ID must be 0x10-0x1F or 0x7F, got 0x{device_id_int:02X}")

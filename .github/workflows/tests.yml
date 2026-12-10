@@ -1,0 +1,168 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # Called by python-publish.yml so nothing is uploaded untested
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.11"]
+        include:
+          # The oldest and newest supported Pythons, on Linux
+          - os: ubuntu-latest
+            python: "3.10"
+          - os: ubuntu-latest
+            python: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          # [playback] so the optional-extra tests actually run rather than skip
+          python -m pip install -e ".[dev,playback]"
+
+      - name: Test
+        # Coverage flags live here, not in addopts: hard-wired there they made
+        # pytest-cov mandatory for every plain "python -m pytest" run.
+        run: python -m pytest --cov=picomidi --cov-report=term-missing
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: black
+        run: python -m black --check --diff .
+
+      - name: isort
+        run: python -m isort --check-only --diff .
+
+      - name: flake8
+        run: python -m flake8 picomidi tests
+
+      - name: mypy
+        # Advisory: the codebase is not yet clean under these settings.
+        continue-on-error: true
+        run: python -m mypy picomidi
+
+  wheel:
+    name: Wheel install smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build
+
+      # The check that matters. 0.3.0 shipped with dependencies = [] while mido
+      # was imported unguarded in three modules on the "import picomidi" path,
+      # so the published wheel was installable but not importable. Nothing in
+      # CI would have caught it: this job is what does.
+      - name: Core imports with no extras
+        # Run from outside the checkout. "python -c" puts the working directory
+        # on sys.path, so from the repo root the source tree would shadow the
+        # installed wheel and this job would pass even if the wheel were broken
+        # -- which is the exact failure it exists to catch. "cd /tmp" plus -I
+        # (isolated: no cwd, no user site) makes it test the wheel for real.
+        working-directory: /tmp
+        run: |
+          python -m venv /tmp/clean
+          /tmp/clean/bin/pip install "$GITHUB_WORKSPACE"/dist/*.whl
+          /tmp/clean/bin/python -I -c "
+          import picomidi
+          print('picomidi', picomidi.__version__, 'from', picomidi.__file__)
+          assert 'site-packages' in picomidi.__file__, 'not the installed wheel'
+          # Every subpackage reachable without an extra
+          import picomidi.parser, picomidi.message, picomidi.messages
+          import picomidi.core.tempo, picomidi.core.types, picomidi.core.parameter.factory
+          import picomidi.utils.conversion, picomidi.utils.formatting, picomidi.utils.timing
+          import picomidi.sysex.conversion, picomidi.sysex.parameter.address
+          import picomidi.rpn, picomidi.pattern.measure, picomidi.sequencer.event, picomidi.cc
+          from picomidi.parser import Parser
+          missing = [n for n in picomidi.__all__ if not hasattr(picomidi, n)]
+          assert not missing, missing
+          # The protocol layer must work with no third-party package present.
+          messages = list(Parser().feed(bytes([0x90, 0x3C, 0x40, 0x3E, 0x40, 0xF8])))
+          assert [type(m).__name__ for m in messages] == ['NoteOn', 'NoteOn', 'TimingClock'], messages
+          print('core import clean, __all__ consistent, parser works')
+          "
+
+      - name: py.typed is shipped
+        working-directory: /tmp
+        run: |
+          /tmp/clean/bin/python -I -c "
+          import pathlib, picomidi
+          marker = pathlib.Path(picomidi.__file__).parent / 'py.typed'
+          assert marker.is_file(), 'py.typed is declared in package-data but not shipped'
+          print('py.typed present')
+          "
+
+      - name: playback is gated behind its extra
+        working-directory: /tmp
+        run: |
+          if /tmp/clean/bin/python -I -c "import picomidi.playback" 2>/dev/null; then
+            echo "picomidi.playback imported without the [playback] extra"; exit 1
+          fi
+          echo "correctly gated"
+
+      - name: playback works with its extra
+        working-directory: /tmp
+        run: |
+          /tmp/clean/bin/pip install "picomidi[playback]" --find-links "$GITHUB_WORKSPACE/dist"
+          /tmp/clean/bin/python -I -c "
+          from picomidi.playback.engine import PlaybackEngine, TransportState
+          from picomidi.playback.scheduler import PlaybackScheduler
+          print('playback ok')
+          "
+
+      - name: Every subpackage is in the wheel
+        run: |
+          python -c "
+          import pathlib, zipfile
+          wheel = next(pathlib.Path('dist').glob('*.whl'))
+          names = zipfile.ZipFile(wheel).namelist()
+          pkgs = {str(p.parent) for p in pathlib.Path('.').glob('picomidi/**/*.py')}
+          missing = sorted(p for p in pkgs if not any(n.startswith(p + '/') for n in names))
+          assert not missing, f'not in the wheel: {missing}'
+          print(f'{len(names)} files, {len(pkgs)} packages, all present')
+          "

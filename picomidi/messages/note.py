@@ -6,10 +6,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from mido import Message
 from picomidi.message.type import MidoMessageType
 
-if TYPE_CHECKING:
+if TYPE_CHECKING:  # pragma: no cover
+    from mido import Message
+
     from picomidi.sequencer.event import SequencerEvent
     from picomidi.ui.widget.button.note import NoteButtonEvent
 
@@ -32,6 +33,9 @@ class MidiNote:
         return f"MidiNote(note={self.note}, vel={self.velocity}, dur={self.duration_ms})"
 
     def to_messages(self):
+        # mido is an optional dependency: picomidi[playback]
+        from mido import Message
+
         yield Message(
             MidoMessageType.NOTE_ON.value,
             note=self.note,
@@ -50,6 +54,9 @@ class MidiNote:
 
     def to_on_off_pair(self):
         """Convert spec to NOTE_ON / NOTE_OFF messages."""
+
+        # mido is an optional dependency: picomidi[playback]
+        from mido import Message
 
         on = Message(
             MidoMessageType.NOTE_ON.value,
@@ -72,6 +79,9 @@ class MidiNote:
 
 def note_on(note: MidiNote) -> Message:
     """Midi note on"""
+    # mido is an optional dependency: picomidi[playback]
+    from mido import Message
+
     return Message(
         MidoMessageType.NOTE_ON.value,
         note=note.note,
@@ -83,6 +93,9 @@ def note_on(note: MidiNote) -> Message:
 
 def note_off(note: MidiNote) -> Message:
     """Midi note off"""
+    # mido is an optional dependency: picomidi[playback]
+    from mido import Message
+
     return Message(
         MidoMessageType.NOTE_OFF.value,
         note=note.note,
@@ -93,9 +106,7 @@ def note_off(note: MidiNote) -> Message:
 
 
 def build_midi_note(
-        event: NoteButtonEvent | SequencerEvent,
-        channel: int = 0,
-        bpm: int = 120
+    event: NoteButtonEvent | SequencerEvent, channel: int = 0, bpm: int = 120
 ) -> MidiNote:
     """Convert button event into a playback-ready note."""
 

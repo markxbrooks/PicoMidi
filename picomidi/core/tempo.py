@@ -2,9 +2,12 @@
 MIDI tempo and timing constants and conversion.
 """
 
-from typing import Any
+from __future__ import annotations
 
-from mido import MidiTrack
+from typing import TYPE_CHECKING, Any, Optional
+
+if TYPE_CHECKING:  # pragma: no cover - mido is an optional [playback] dependency
+    from mido import MidiTrack
 
 
 class MidiTempo:
@@ -85,9 +88,15 @@ class MeasureBeats:
     }
 
     @classmethod
-    def beats_per_measure(cls, numerator: int, denominator: int) -> int:
-        return cls._SIG_TO_BEATS.get((numerator, denominator), None)
+    def beats_per_measure(cls, numerator: int, denominator: int) -> Optional[int]:
+        """
+        Beats per measure for a time signature, or None if unknown.
 
+        :param numerator: Time signature numerator, e.g. 4 in 4/4
+        :param denominator: Time signature denominator, e.g. 4 in 4/4
+        :return: Beats per measure, or None for a signature not in the table
+        """
+        return cls._SIG_TO_BEATS.get((numerator, denominator))
 
 
 def bpm_to_tempo_us(bpm: float) -> int:

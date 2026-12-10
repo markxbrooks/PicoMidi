@@ -13,7 +13,6 @@ Tests cover:
 
 import unittest
 
-from picomidi.core.bitmask import BitMask
 from picomidi.utils.conversion import (
     clamp_14bit_value,
     clamp_midi_value,
@@ -332,9 +331,7 @@ class TestTimeConversions(unittest.TestCase):
             self.assertEqual(
                 ms_to_midi_value(midi_value_to_ms(midi_val, 10, 5000), 10, 5000), midi_val
             )
-            self.assertEqual(
-                fraction_to_midi_value(midi_value_to_fraction(midi_val)), midi_val
-            )
+            self.assertEqual(fraction_to_midi_value(midi_value_to_fraction(midi_val)), midi_val)
 
 
 class TestFractionConversions(unittest.TestCase):
@@ -415,7 +412,9 @@ class TestFractionConversions(unittest.TestCase):
             self.assertLessEqual(
                 midi_vals[i],
                 midi_vals[i + 1],
-                f"Conversion not monotonic: {fractions[i]} -> {midi_vals[i]}, {fractions[i+1]} -> {midi_vals[i+1]}",
+                f"Conversion not monotonic: "
+                f"{fractions[i]} -> {midi_vals[i]}, "
+                f"{fractions[i + 1]} -> {midi_vals[i + 1]}",
             )
 
 

@@ -6,8 +6,9 @@ Playback Worker to play Midi files in a new thread
 import threading
 import time
 
-from picomidi.constant import Midi
 from PySide6.QtCore import QObject, Signal, Slot
+
+from picomidi.constant import Midi
 
 
 class MidiPlaybackWorker(QObject):
@@ -37,9 +38,12 @@ class MidiPlaybackWorker(QObject):
     def __str__(self) -> str:
         return (
             f"[{self.__class__.__name__}] (position_tempo={self.position_tempo}, "
-            f"[{self.__class__.__name__}] should_stop={self.should_stop}, buffered_msgs={len(self.buffered_msgs)}, "
-            f"[{self.__class__.__name__}] midi_out_port={self.midi_out_port}, play_program_changes={self.play_program_changes}, "
-            f"[{self.__class__.__name__}] ticks_per_beat={self.ticks_per_beat}, index={self.index}, "
+            f"[{self.__class__.__name__}] should_stop={self.should_stop}, "
+            f"buffered_msgs={len(self.buffered_msgs)}, "
+            f"[{self.__class__.__name__}] midi_out_port={self.midi_out_port}, "
+            f"play_program_changes={self.play_program_changes}, "
+            f"[{self.__class__.__name__}] ticks_per_beat={self.ticks_per_beat}, "
+            f"index={self.index}, "
             f"[{self.__class__.__name__}] start_time={self.start_time})"
         )
 
@@ -98,9 +102,7 @@ class MidiPlaybackWorker(QObject):
         if self.parent is not None:
             if hasattr(self.parent, "set_display_tempo_usecs"):
                 # Assuming parent has a method to update digital tempo
-                print(
-                    f"[{self.__class__.__name__}] Updating display tempo to {new_tempo}"
-                )
+                print(f"[{self.__class__.__name__}] Updating display tempo to {new_tempo}")
                 self.parent.set_display_tempo_usecs(new_tempo)
 
     @Slot()

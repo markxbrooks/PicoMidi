@@ -5,8 +5,6 @@ This module provides functions to validate MIDI values
 and ensure they are within valid ranges.
 """
 
-from picomidi.core.bitmask import BitMask
-
 
 def validate_note(note: int) -> bool:
     """

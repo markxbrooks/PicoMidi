@@ -8,7 +8,14 @@ from picomidi.core.channel import Channel
 # MidiConstant can be added when constant.py is created
 # from picomidi.core.constant import MidiConstant
 from picomidi.core.midistatus import MidiStatus
-from picomidi.core.types import ControlValue, Note, PitchBendValue, ProgramNumber, Velocity
+from picomidi.core.types import (
+    ControlValue,
+    Note,
+    PitchBendValue,
+    Pressure,
+    ProgramNumber,
+    Velocity,
+)
 
 __all__ = [
     "BitMask",
@@ -20,4 +27,5 @@ __all__ = [
     "ControlValue",
     "ProgramNumber",
     "PitchBendValue",
+    "Pressure",
 ]

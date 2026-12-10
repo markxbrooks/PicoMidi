@@ -14,7 +14,6 @@ from picomidi.message.base import Message
 
 
 class ControlChange(Message):
-
     """
     MIDI Control Change message.
 
@@ -46,7 +45,7 @@ class ControlChange(Message):
 
         :param channel: MIDI channel (0-15, use Channel enum)
         :param controller: Controller number (0-127)
-        :param value: Control value (0-127, use ControlValue class)
+        :param control_value: Control value (0-127, use ControlValue class)
         """
         if not 0 <= controller <= 127:
             raise ValueError(f"Controller number must be 0-127, got {controller}")
@@ -64,4 +63,7 @@ class ControlChange(Message):
         return bytes(self.to_list())
 
     def __repr__(self) -> str:
-        return f"ControlChange(channel={self.channel.to_display()}, controller={self.controller}, value={self.value})"
+        return (
+            f"ControlChange(channel={self.channel.to_display()}, "
+            f"controller={self.controller}, value={self.control_value.value})"
+        )

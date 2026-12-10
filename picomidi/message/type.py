@@ -7,6 +7,7 @@ from enum import Enum
 
 class MidoMessageAttrs:
     """Mido Message Attributes"""
+
     CHANNEL = "channel"
     NOTE = "note"
 

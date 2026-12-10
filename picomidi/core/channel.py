@@ -7,7 +7,16 @@ MIDI channels are 1-based in user-facing APIs but 0-based internally.
 
 from enum import IntEnum
 
-Channels: int = 16
+#: Number of MIDI channels. Preferred over the deprecated ``Channel.TOTAL_CHANNELS``
+#: enum member, which is an illegal channel value sitting in a channel enum.
+TOTAL_CHANNELS: int = 16
+
+#: Number of JD-Xi parts. Preferred over ``Channel.TOTAL_JDXI_CHANNELS``, which is
+#: merely an alias of :attr:`Channel.CH5`.
+TOTAL_JDXI_CHANNELS: int = 4
+
+#: Deprecated alias of :data:`TOTAL_CHANNELS`.
+Channels: int = TOTAL_CHANNELS
 
 
 class Channel(IntEnum):
@@ -35,6 +44,11 @@ class Channel(IntEnum):
     CH15 = 14
     CH16 = 15
 
+    # Deprecated: these are counts, not channels, and do not belong in this enum.
+    # ``TOTAL_JDXI_CHANNELS`` is an alias of ``CH5``; ``TOTAL_CHANNELS`` is a real
+    # member holding 16, which is not a valid MIDI channel. Both are kept for
+    # backward compatibility -- use the module-level constants of the same name.
+    # ``all()`` and ``all_channels()`` deliberately exclude them.
     TOTAL_JDXI_CHANNELS = 4
 
     TOTAL_CHANNELS = 16
@@ -66,24 +80,22 @@ class Channel(IntEnum):
 
     @classmethod
     def all(cls) -> list["Channel"]:
-        """Get all 16 MIDI channels."""
-        return list(cls)
+        """
+        Get the 16 real MIDI channels, CH1 to CH16.
+
+        Note this is not ``list(cls)``: the enum also carries the deprecated
+        ``TOTAL_CHANNELS`` count member, so ``list(cls)`` yields 17 entries whose
+        last one is the illegal channel value 16.
+
+        :return: The 16 channels in order
+        """
+        return [cls(value) for value in range(TOTAL_CHANNELS)]
 
     @classmethod
-    def all_channels(cls):
-        return [cls.CH1.value,
-                cls.CH2.value,
-                cls.CH3.value,
-                cls.CH4.value,
-                cls.CH5.value,
-                cls.CH6.value,
-                cls.CH7.value,
-                cls.CH8.value,
-                cls.CH9.value,
-                cls.CH10.value,
-                cls.CH11.value,
-                cls.CH12.value,
-                cls.CH13.value,
-                cls.CH14.value,
-                cls.CH15.value,
-                cls.CH16.value]
+    def all_channels(cls) -> list[int]:
+        """
+        Get the 16 real MIDI channel numbers as plain ints, 0 to 15.
+
+        :return: The 16 channel values in order
+        """
+        return [channel.value for channel in cls.all()]

@@ -1,14 +1,14 @@
 """
-PicMidi - A lightweight MIDI library for Python
+PicoMidi - A lightweight MIDI library for Python
 
-PicMidi provides core MIDI protocol functionality including:
+PicoMidi provides core MIDI protocol functionality including:
 - MIDI message creation and parsing
 - Value conversions and validation
 - Channel and status byte handling
 - Timing and tempo calculations
 """
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 # Constants
 from picomidi.constant import Midi
@@ -19,7 +19,14 @@ from picomidi.core.channel import Channel
 from picomidi.core.channel_legacy import MidiChannel
 from picomidi.core.midistatus import MidiStatus
 from picomidi.core.tempo import MidiTempo
-from picomidi.core.types import ControlValue, Note, PitchBendValue, ProgramNumber, Velocity
+from picomidi.core.types import (
+    ControlValue,
+    Note,
+    PitchBendValue,
+    Pressure,
+    ProgramNumber,
+    Velocity,
+)
 from picomidi.core.value import MidiValue
 
 # Message classes (new structured messages)
@@ -27,13 +34,29 @@ from picomidi.message.base import Message
 from picomidi.message.channel_voice import (
     NRPN,
     RPN,
+    ChannelAftertouch,
     ControlChange,
     NoteOff,
     NoteOn,
     PitchBend,
+    PolyAftertouch,
     ProgramChange,
 )
 from picomidi.message.sysex import RolandSysExMessage
+from picomidi.message.system import (
+    ActiveSensing,
+    Continue,
+    MidiTimeCodeQuarterFrame,
+    SongPosition,
+    SongSelect,
+    Start,
+    Stop,
+    SystemExclusive,
+    SystemRealtime,
+    SystemReset,
+    TimingClock,
+    TuneRequest,
+)
 
 # Message classes (legacy constants)
 from picomidi.messages.aftertouch import Aftertouch
@@ -67,6 +90,7 @@ __all__ = [
     "ControlValue",
     "ProgramNumber",
     "PitchBendValue",
+    "Pressure",
     # Messages (new structured)
     "Message",
     "NoteOn",
@@ -74,9 +98,24 @@ __all__ = [
     "ControlChange",
     "ProgramChange",
     "PitchBend",
+    "PolyAftertouch",
+    "ChannelAftertouch",
     "RPN",
     "NRPN",
     "RolandSysExMessage",
+    # System messages
+    "SystemRealtime",
+    "TimingClock",
+    "Start",
+    "Continue",
+    "Stop",
+    "ActiveSensing",
+    "SystemReset",
+    "MidiTimeCodeQuarterFrame",
+    "SongPosition",
+    "SongSelect",
+    "TuneRequest",
+    "SystemExclusive",
     # Messages (legacy constants)
     "Aftertouch",
     "ControlChangeStatus",

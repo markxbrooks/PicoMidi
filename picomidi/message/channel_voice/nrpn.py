@@ -159,4 +159,7 @@ class NRPN(Message):
     def __repr__(self) -> str:
         bit_mode = "14-bit" if self.use_14bit else "7-bit"
         null_str = "with null" if self.null_after else "no null"
-        return f"NRPN(channel={self.channel.to_display()}, parameter={self.parameter}, value={self.value}, {bit_mode}, {null_str})"
+        return (
+            f"NRPN(channel={self.channel.to_display()}, "
+            f"parameter={self.parameter}, value={self.value}, {bit_mode}, {null_str})"
+        )

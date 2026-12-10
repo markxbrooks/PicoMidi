@@ -1,3 +1,11 @@
+> **The check marks in this file mean "should be tested", not "is tested".**
+> They have been read the other way round. Running status, for example, is
+> marked done below and has no test at all -- and is in fact broken: the
+> parser silently discards unstatused data bytes. For what is actually
+> covered, run `python -m pytest --cov=picomidi --cov-report=term-missing`;
+> for what the library does and does not support, see the capability matrix
+> in the [README](../README.md).
+
 # PicoMidi Testing Roadmap
 
 This document outlines what could be unit tested in PicoMidi, organized by priority and module.

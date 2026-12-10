@@ -5,7 +5,7 @@ This module provides functions for handling System Exclusive (SysEx) messages,
 including checksum calculation and byte formatting.
 """
 
-from typing import List, Optional
+from typing import List
 
 from picomidi.core.bitmask import BitMask
 

@@ -6,7 +6,6 @@ like notes, velocities, control values, etc.
 """
 
 from dataclasses import dataclass
-from typing import Optional
 
 
 @dataclass(frozen=True)
@@ -189,6 +188,29 @@ class ProgramNumber:
 
     def __str__(self) -> str:
         return f"ProgramNumber({self.value})"
+
+
+@dataclass(frozen=True)
+class Pressure:
+    """
+    MIDI aftertouch pressure (0-127).
+
+    Used by both Poly Aftertouch (per note) and Channel Aftertouch (whole
+    channel). Distinct from :class:`Velocity`, which it would otherwise be
+    confused with: aftertouch is how hard a key is held, not how hard it was
+    struck.
+    """
+
+    value: int
+
+    def __post_init__(self):
+        if not isinstance(self.value, int) or isinstance(self.value, bool):
+            raise TypeError(f"Pressure must be an int, got {type(self.value).__name__}")
+        if not 0 <= self.value <= 127:
+            raise ValueError(f"Pressure must be 0-127, got {self.value}")
+
+    def __str__(self) -> str:
+        return f"Pressure({self.value})"
 
 
 @dataclass(frozen=True)
